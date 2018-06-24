@@ -113,3 +113,16 @@ worlds:
 If your default world isn't simply called `world` (so if you have changed the name in the `server.properties` file), you need to change `world` in this file as well.
 
 If you restart your server, any new chunks in the default world should consist of just a layer of bedrock.
+
+## Exercises
+* If you add the following line of code to the `setBlocksInChunk` method in the `PancakeGenerator` class:
+
+      chunk.getBlocksForChunk().setRegion(0, 1, 0, 16, 3, 16, Material.DIRT);
+
+ then two layers of dirt will be placed above the bedrock: from y = 1 (inclusive) to y = 3 (exclusive). Can you cange this to generate five layers of dirt instead? And can you add another layer of grass on top of it?
+* If you add the following line of code at the start of the `setBlocksInChunk` method in the `PancakeGenerator` class, then you know what biome is placed in the center of the chunk.
+
+      Biome biome = chunk.getBiomesForChunk().getBiome(7, 7);
+
+  Can you use this to generate sand instead of grass and dirt in the desert biome?
+* Check out the other methods in the `GeneratingChunk` class. Find out how to generate some special terrain at `chunk x == 0` and `chunk z == 0`.
