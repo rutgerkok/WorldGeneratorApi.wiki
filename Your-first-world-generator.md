@@ -120,7 +120,7 @@ If you restart your server, any new chunks in the default world should consist o
 
       chunk.getBlocksForChunk().setRegion(0, 1, 0, 16, 3, 16, Material.DIRT);
 
- then two layers of dirt will be placed above the bedrock: from y = 1 (inclusive) to y = 3 (exclusive). Can you cange this to generate five layers of dirt instead? And can you add another layer of grass on top of it?
+  then two layers of dirt will be placed above the bedrock: from y = 1 (inclusive) to y = 3 (exclusive). Can you cange this to generate five layers of dirt instead? And can you add another layer of grass on top of it?
 * If you add the following line of code at the start of the `setBlocksInChunk` method in the `PancakeGenerator` class, then you know what biome is placed in the center of the chunk.
 
       Biome biome = chunk.getBiomesForChunk().getBiome(7, 7);
