@@ -14,7 +14,7 @@ name: Pancake
 version: 1.0
 main: your.package.here.PancakeMain
 load: startup
-depends: WorldGeneratorApi
+depend: [WorldGeneratorApi]
 ```
 
 This `plugin.yml` file creates a plugin named `Pancake`, with the main class `PancakeMain` placed in the package `your.package.here`. Feel free to change the names. The plugin is set to load at `startup`, so before the worlds are active. That is necessary: if your plugin would be loaded after the initial terrain had generated, it would be useless! The plugin is also set to depend on `WorldGeneratorApi`. This is necessary, as otherwise you risk the chance that your plugin is loaded before `WorldGeneratorApi` is active (which would make your plugin crash). It also gives the server admin a nice error message if they forgot to install `WorldGeneratorApi`.
