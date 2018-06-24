@@ -1,7 +1,8 @@
 This tutorial assumes you have some basic knowledge in creating a Bukkit plugin. If not, Google for some tutorial that explains you that.
 
 > * This tutorial can be edited by anyone, you just need a (free) Github account. So if you want to improve it, please do!
-> * If you have any questions or comments, or get stuck somewhere, please contact me! [:octocat: rutgerkok](/rutgerkok)
+> * If you have any questions or comments, or get stuck somewhere, please contact me!  
+>   [:octocat: rutgerkok](/rutgerkok)
 
 ## Setting up your plugin
 We will create a very basic plugin, called `Pancake`. It is used to create a flat landscape.
