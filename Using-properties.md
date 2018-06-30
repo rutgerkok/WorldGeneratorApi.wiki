@@ -138,4 +138,57 @@ dirt_height: 8
 
 (If the name in the `plugin.yml` is not `Pancake` but something else, then the `config.yml` should of course not be placed in the `Pancake` folder, but somehwere else.) Then, restart the server and notice how new terrain now has more layers of dirt.
 
+# Actually writing the configuration file
+This is not very user-friendly: it is better to pre-create the configuration file, so that the server admin knows that something can be edited.
 
+Let's add the following method to the `PancakeConfig` class:
+
+```java
+    public void writeConfig(WorldRef world, FileConfiguration fileConfiguration) {
+        fileConfiguration.set(DIRT_HEIGHT, dirtHeight.get(world));
+    }
+```
+
+This sets the value in the configuration file to the actual value that was read. If the user placed `dirt_height: not_a_number` in the configuration file, then that will get corrected to `dirt_height: 3.0`.
+
+Now, we only need to actually call this method and save the configuration file. That can be done by changing the `getDefaultWorldGenerator` method in the `PancakeMain` class.
+
+```java
+    @Override
+    public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        /*
+         * This method is like onEnable, except for world generators. It is called once
+         * for each world that has been assigned to this plugin. Assignments happen
+         * through either the bukkit.yml file, or through a third-party world management
+         * plugin.
+         */
+
+        this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\"");
+        WorldRef worldRef = WorldRef.ofName(worldName);
+
+        return api
+                .buildTerrainGenerator(worldRef, world -> {
+
+                    pancakeConfig.readConfig(worldRef, getConfig());
+
+                    // The following two lines are new
+                    pancakeConfig.writeConfig(worldRef, getConfig());
+                    saveConfig();
+
+                    return new PancakeGenerator(worldRef, pancakeConfig);
+
+                })
+                .create();
+    }
+```
+
+`saveConfig()` is a method of Bukkit.
+
+Phew, we're done!
+
+# More information
+Besides `FloatProperty`, there is also the more general `Property<T>`, where `T` can be any object. The API is the same, except that you need to use `PropertyRegistry.getProperty(...)` instead of `PropertyRegistry.getFloat(...)`. You can use this class to store more complex configuration properties.
+
+Here, we have used world-specific properties. It is also possible to use biome-specific properties. Look at the other methods in the `FloatProperty` class for instructions. It is even possible to provide properties that are just valid for a single biome in a single world.
+
+In this tutorial, we used a custom-created property, with the key `new NamespacedKey(plugin, DIRT_HEIGHT)` (this evaluates to "pancake:dirt_height". If you are generating water, you can also use the key `PropertyRegistry.SEA_LEVEL`, which evaluates to `minecraft:sea_level`. If you change the value (a float) of this property, you'll note that `org.bukkit.World.getSeaLevel()` will now return this new value. Great for inter-plugin communication!
