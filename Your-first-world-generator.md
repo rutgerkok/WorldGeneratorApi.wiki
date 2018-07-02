@@ -1,4 +1,4 @@
-This tutorial assumes you have some basic knowledge in creating a Bukkit plugin. If not, Google for some tutorial that explains you that.
+This tutorial assumes you have some basic knowledge in creating a Bukkit plugin. You should be able to create a Bukkit plugin that adds a command named `/hi`, that simply prints "Hello!" when executed. If not, please head over to the [Plugin Tutorial](https://bukkit.gamepedia.com/Plugin_Tutorial) page at the Bukkit wiki.
 
 > * This tutorial can be edited by anyone, you just need a (free) Github account. So if you want to improve it, please do!
 > * If you have any questions or comments, or get stuck somewhere, please contact me!  
@@ -55,7 +55,7 @@ public class PancakeGenerator implements BaseChunkGenerator {
 }
 ```
 
-You'll probably see an error about the interface `BaseChunkGenerator` missing. Add `WorldGeneratorApi` in the same way as you added the Bukkit API, and everything should be fine.
+You'll probably see an error about the interface `BaseChunkGenerator` missing. Add `WorldGeneratorApi` in the same way as you added the Bukkit API, and everything should be fine. If you're using Maven or Gradle, see this page: [[Dependency and repository information]].
 
 The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill the complete bottom layer (`y = 0`) of the chunk with bedrock.
 
