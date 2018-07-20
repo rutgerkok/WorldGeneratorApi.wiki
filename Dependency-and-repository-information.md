@@ -26,7 +26,7 @@ Add the following dependency to the `<dependencies>` section:
 </dependency>
 ```
 
-Make sure to change the version of WorldGeneratorApi to the version you want. The latest release is currently ![Latest release](https://img.shields.io/github/release/rutgerkok/BlockLocker.svg).
+Make sure to change the version of WorldGeneratorApi to the version you want. The latest release is currently ![Latest release](https://img.shields.io/github/release/rutgerkok/WorldGeneratorApi.svg).
 
 ## Gradle
 You need to have both a `repositories` and a `dependencies` section. If you've already added Bukkit, those sections should both already be there.
