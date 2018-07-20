@@ -1,6 +1,6 @@
 This tutorial assumes you have some basic knowledge in creating a Bukkit plugin. You should be able to create a Bukkit plugin that adds a command named `/hi`, that simply prints "Hello!" when executed. If not, please head over to the [Plugin Tutorial](https://bukkit.gamepedia.com/Plugin_Tutorial) page at the Bukkit wiki.
 
-> * This tutorial can be edited by anyone, you just need a (free) Github account. So if you want to improve it, please do!
+> * This tutorial can be edited by anyone, you just need a (free) GitHub account. So if you want to improve it, please do!
 > * If you have any questions or comments, or get stuck somewhere, please contact me!  
 >   [:octocat: rutgerkok](/rutgerkok)
 
@@ -58,7 +58,7 @@ public class PancakeGenerator implements BaseChunkGenerator {
 
 You'll probably see an error about the interface `BaseChunkGenerator` missing. This is because you need to reference the `WorldGeneratorApi.jar` file. If you're using Maven or Gradle, see this page: [[Dependency and repository information]]. Otherwise, just download the JAR file [from the releases page](https://github.com/rutgerkok/WorldGeneratorApi/releases) and add it like you did for the Bukkit API.
 
-The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill a number of layers (`y = 0` to `63`) of the chunk with stone. This results in a flat terrein, which is our base terrain. WorldGeneratorApi will then automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled, but that is beyond the scope of this tutorial.
+The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill a number of layers (`y = 0` to `63`) of the chunk with stone. This results in a flat terrain, which is our base terrain. WorldGeneratorApi will then automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled, but that is beyond the scope of this tutorial.
 
 We're not done yet. To actually use this flat terrain generator, we first need to tell the server it exists. That is done by updating the `PancakeMain` class. Update the file so that it now looks like this:
 
@@ -105,9 +105,9 @@ If you have installed Multiverse, you can type the following command to enter yo
 
 `/mv create world_name_here normal -g Pancake`
 
-Here, `Pancake` must be the name of your plugin, as supplied in the `plugin.yml` file. So if you changed the name there, also change it here. You can now teleport to this world (use `/mv tp world_name_here`) and see your world genreator.
+Here, `Pancake` must be the name of your plugin, as supplied in the `plugin.yml` file. So if you changed the name there, also change it here. You can now teleport to this world (use `/mv tp world_name_here`) and see your world generator.
 
-If you have not installed Multiverse, *and/or* if you want to modify one of the defautl worlds, you'll need to edit the `bukkit.yml` file. Add the following at the end of the file:
+If you have not installed Multiverse, *and/or* if you want to modify one of the default worlds, you'll need to edit the `bukkit.yml` file. Add the following at the end of the file:
 
 ```yml
 worlds:
@@ -119,4 +119,5 @@ If your default world isn't simply called `world` (so if you have changed the na
 
 If you restart your server, any new chunks in the default world should consist of flat terrain.
 
-
+![Example terrain](images/Your-first-world-generator.jpg)  
+*Example terrain. Note that the ground is completely flat. You may of course spawn in a different biome, so the terrain may look different on your server.*
