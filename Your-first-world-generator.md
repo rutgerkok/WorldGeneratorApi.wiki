@@ -14,10 +14,11 @@ name: Pancake
 version: 1.0
 main: your.package.here.PancakeMain
 load: startup
+api-version: 1.13
 depend: [WorldGeneratorApi]
 ```
 
-This `plugin.yml` file creates a plugin named `Pancake`, with the main class `PancakeMain` placed in the package `your.package.here`. Feel free to change the names. The plugin is set to load at `startup`, so before the worlds are active. That is necessary: if your plugin would be loaded after the initial terrain had generated, it would be useless! The plugin is also set to depend on `WorldGeneratorApi`. This is necessary, as otherwise you risk the chance that your plugin is loaded before `WorldGeneratorApi` is active (which would make your plugin crash). It also gives the server admin a nice error message if they forgot to install `WorldGeneratorApi`.
+This `plugin.yml` file creates a plugin named `Pancake`, with the main class `PancakeMain` placed in the package `your.package.here`. Feel free to change the names. The plugin is set to load at `startup`, so before the worlds are active. That is necessary: if your plugin would be loaded after the initial terrain had generated, it would be useless! The plugin is also set to depend on `WorldGeneratorApi`. This is also necessary, as otherwise you risk the chance that your plugin is loaded before `WorldGeneratorApi` is active (which would make your plugin crash). It also gives the server admin a nice error message if they forgot to install `WorldGeneratorApi`.
 
 Our main class starts out empty:
 
@@ -49,17 +50,17 @@ public class PancakeGenerator implements BaseChunkGenerator {
 
     @Override
     public void setBlocksInChunk(GeneratingChunk chunk) {
-        chunk.getBlocksForChunk().setRegion(0, 0, 0, 16, 1, 16, Material.BEDROCK);
+        chunk.getBlocksForChunk().setRegion(0, 0, 0, 16, 63, 16, Material.STONE);
     }
 
 }
 ```
 
-You'll probably see an error about the interface `BaseChunkGenerator` missing. Add `WorldGeneratorApi` in the same way as you added the Bukkit API, and everything should be fine. If you're using Maven or Gradle, see this page: [[Dependency and repository information]].
+You'll probably see an error about the interface `BaseChunkGenerator` missing. Add `WorldGeneratorApi` in the same way as you added the Bukkit API, and everything should be fine. If you're using Maven or Gradle, see this page: [[Dependency and repository information]]. Otherwise, just download the JAR file [from the releases page](https://github.com/rutgerkok/WorldGeneratorApi/releases) and add it like you did for the Bukkit API.
 
-The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill the complete bottom layer (`y = 0`) of the chunk with bedrock.
+The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill a number of layers (`y = 0` to `63`) of the chunk with stone. This results in a flat terrein, which is our base terrain. WorldGeneratorApi will then automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled, but that is beyond the scope of this tutorial.
 
-We're not done yet. To actually use this bedrock terrain generator, we first need to tell the server it exists. That is done by updating the `PancakeMain` class. Update the file so that it now looks like this:
+We're not done yet. To actually use this flat terrain generator, we first need to tell the server it exists. That is done by updating the `PancakeMain` class. Update the file so that it now looks like this:
 
 ```java
 // PancakeMain.java
@@ -77,22 +78,25 @@ public class PancakeMain extends JavaPlugin {
     // It is like onEnable, but for world generators
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
-        this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\"");
         return WorldGeneratorApi // (1)
                 .getInstance(this, 0, 1) // (2)
-                .buildTerrainGenerator(WorldRef.ofName(worldName), world -> new PancakeGenerator()) // (3)
-                .create(); // (4)
+                .createCustomGenerator(WorldRef.ofName(worldName), generator -> { // (3)
+
+                    generator.setBaseChunkGenerator(new PancakeGenerator()); // (5)
+                    this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\""); // (6)
+
+                });
     }
     // End of addition to class
 
 }
 ```
 
-We see a new method called `getDefaultWorldGenerator`. It is very similar to `onEnable`, except it is called once for every world, instead of just once for the whole server. You can still add an `onEnable` method if your plugin needs to do other things besides terrain generation (like listening for events), but for now we won't need an `onEnable` method.
+We see a new method called `getDefaultWorldGenerator`. This method is part of the Bukkit API. It is very similar to `onEnable`, except it is called once for every world, instead of just once for the whole server. You can still add an `onEnable` method if your plugin needs to do other things besides terrain generation (like listening for events), but for now we won't need an `onEnable` method.
 
-The method starts by logging a message. This should be nothing new for you. (Except maybe that some plugin tutorials still use the ancient `Logger.getLogger("Minecraft")` instead of `this.getLogger()`. The nice thing about the logger returned by `this.getLogger()` instead of `Logger.getLogger("Minecraft")` is that your messages automatically get prefixed with the name of your plugin.)
+At the line marked with `(1)`, we access the `WorldGeneratorApi` class. At `(2)`, we ask for API version 0.1 or newer. If WorldGeneratorApi ever becomes incompatible with this version, it will print a warning. At `(3)`, we build our own terrain generator. We do that by providing a little block of code, starting after the `{` character, and ending a few lines down at the `}` character.
 
-Then, at the line marked with `(1)`, we access the `WorldGeneratorApi` class. At `(2)`, we ask for API version 0.1 or newer. If WorldGeneratorApi ever becomes incompatible with this version, it will print a warning. At `(3)`, we start building our own terrain generator. We do that by providing our `PancakeGenerator` class. The `world ->` part of the class may seem strange to you: it is a so-called lambda construct. Its also not really important, just leave the line as-is and you won't run into problems. At `(4)`, we finish creating the terrain generator and return it.
+In that code block, two statements are placed, marked with `(5)` and `(6)`. Statement `(5)` registers our base chunk generator, so that it will be used. Statement `(6)` simply logs a message using the Bukkit API, so that the server admin knows that Pancake is in use.
 
 ## Running the plugin
 You can now compile your plugin, and place both the JAR files of your plugin and WorldGeneratorApi in the `plugins` folder of your server. Once you start or restart the server (not reload!), your plugins will be active.
@@ -113,17 +117,6 @@ worlds:
 
 If your default world isn't simply called `world` (so if you have changed the name in the `server.properties` file), you need to change `world` in this file as well.
 
-If you restart your server, any new chunks in the default world should consist of just a layer of bedrock.
+If you restart your server, any new chunks in the default world should consist of flat terrain.
 
-## Exercises
-* If you add the following line of code to the `setBlocksInChunk` method in the `PancakeGenerator` class:
 
-      chunk.getBlocksForChunk().setRegion(0, 1, 0, 16, 3, 16, Material.DIRT);
-
-  then two layers of dirt will be placed above the bedrock: from y = 1 (inclusive) to y = 3 (exclusive). Can you cange this to generate five layers of dirt instead? And can you add another layer of grass on top of it?
-* If you add the following line of code at the start of the `setBlocksInChunk` method in the `PancakeGenerator` class, then you know what biome is placed in the center of the chunk.
-
-      Biome biome = chunk.getBiomesForChunk().getBiome(7, 7);
-
-  Can you use this to generate sand instead of grass and dirt in the desert biome?
-* Check out the other methods in the `GeneratingChunk` class. Find out how to generate some special terrain at `chunk x == 0` and `chunk z == 0`.
