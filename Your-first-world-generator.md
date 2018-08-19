@@ -35,7 +35,7 @@ public class PancakeMain extends JavaPlugin {
 
 If you see an error about `JavaPlugin` missing, then you forgot to add the Bukkit API.
 
-## Creating a bedrock generator
+## Creating a flat world generator
 Ok, let's add some code. First, we create a new class called `PancakeGenerator`:
 
 ```java
