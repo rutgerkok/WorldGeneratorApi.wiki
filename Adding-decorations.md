@@ -89,7 +89,7 @@ public class MyOreGenerator implements Decoration {
 
 Decorations may only place blocks inside the given decoration area. This is a 2 x 2 chunk area, or 64 x 64 blocks. You are only supposed to decorate a 16 x 16 blocks square at the center. So there is 8 blocks of padding in all directions, which you can use to generate a bit larger structes. See this image:
 
-(snip)
+![Explanation of decorations](images/Area-to-decorate.png)  
 *Here, trees are only spawned inside the center area. Leaves can extend a bit into the padding area.*
 
 There are also the so-called "base decorations". They operate on a single chunk only. They are spawned before all other decorators, and are used to place things like grass, dirt and sand. To add a custom base decorator, you must create a class that implements `BaseChunkGenerator` instead of `Decoration`.
