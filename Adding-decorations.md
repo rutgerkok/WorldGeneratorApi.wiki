@@ -43,19 +43,7 @@ As you can see, all of Minecraft's default decorations are present. If you want 
 
 </pre>
 
-It's also possible to selectively disable vanilla decorations:
-
-<pre>
-                .createCustomGenerator(WorldRef.ofName(worldName), generator -> {
-                    // Code changing the world generator goes here
-                    generator.setBaseChunkGenerator(new PancakeGenerator());
-                    <b>generator.getWorldDecorator().withoutAllDefaultDecorations();</b>
-                    this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\"");
-                });
-
-</pre>
-
-If you only want to disable the caves and ravines, you can instead use this line:
+It's also possible to selectively disable vanilla decorations. For example, if you only want to disable the caves and ravines, you can instead use this line:
 
 ```java
 generator.getWorldDecorator().withoutDefaultDecorations(DecorationType.CARVING_AIR);
