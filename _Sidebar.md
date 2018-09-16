@@ -4,3 +4,4 @@
 ## Tutorials
 [[Your first world generator]]  
 [[Using properties]]  
+[[Decorations]]  
