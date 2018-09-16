@@ -4,4 +4,5 @@ The Bukkit API has some limited support for generating custom worlds. However, y
 
 * [[Your first world generator]] - start here if you're new
 * [[Using properties]] - how to make your world generator configurable
+* [[Decorations]] - see how to add or remove trees/caves/ores/villages/grass/sand/flowers/etc.
 
