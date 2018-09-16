@@ -48,5 +48,5 @@ compile 'nl.rutgerkok:worldgeneratorapi:1.0'
 Make sure to change the version of WorldGeneratorApi to the version you want. The latest release is currently ![Latest release](https://img.shields.io/github/release/rutgerkok/WorldGeneratorApi.svg).
 
 # Not using a build system?
-In Eclipse, no build system is used by default. (Well, technically Eclipse is a build system too.) Add the WorldGeneratorApi.jar file to the build path, in the same way as you added Bukkit. When exporting your project, make sure that you don't include WorldGeneratorApi in your plugin.
+In Eclipse, no build system is used by default. (Well, technically Eclipse *is* a build system too.) Add the WorldGeneratorApi.jar file to the build path, in the same way as you added Bukkit. When exporting your project, make sure that you don't include WorldGeneratorApi in your plugin.
 
