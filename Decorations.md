@@ -1,5 +1,6 @@
-Generating the blocks of the terrain is divided into two steps by WorldGeneratorApi. In the first step, the base terrain is generated. In default Minecraft, the terrain consists solely of water, stone and air. In the second step, the so-called decorations are added. Decorations can be anything from caves and villages to flowers and trees.
+Generating the blocks of the terrain is divided into two steps by WorldGeneratorApi. In the first step, the base terrain is generated. In default Minecraft, the terrain consists solely of water, stone and air. In the second step, the so-called decorations are added. Decorations can be anything from caves and villages to flowers and trees. This page explains how to add and remove decorations from your world.
 
+## Setup
 If you have followed [[this tutorial|Your first world generator]], then you'll have a class similar to the one below: (you can also download [the complete source code here](https://github.com/rutgerkok/PancakeWorldGenerator/archive/tutorial-start.zip), and find [setup instructions here](https://github.com/rutgerkok/PancakeWorldGenerator/blob/tutorial-start/README.md)).
 
 ```java
@@ -27,6 +28,7 @@ public class PancakeMain extends JavaPlugin {
 }
 ```
 
+## Removing default Minecraft decorations
 That tutorial produced terrain similar to the image below: (of course, you may be in a different biome)
 
 ![Example terrain](images/Your-first-world-generator.jpg)  
@@ -49,6 +51,7 @@ It's also possible to selectively disable vanilla decorations. For example, if y
 generator.getWorldDecorator().withoutDefaultDecorations(DecorationType.CARVING_AIR);
 ```
 
+## Adding custom decorations
 You can also add custom decorations:
 
 ```java
@@ -81,5 +84,6 @@ Decorations may only place blocks inside the given decoration area. This is a 2 
 ![Explanation of decorations](images/Area-to-decorate.png)  
 *Here, trees are only spawned inside the center area. Leaves can extend a bit into the padding area.*
 
+## Base decorations
 There are also the so-called "base decorations". They operate on a single chunk only. They are spawned before all other decorators, and are used to place things like grass, dirt and sand. To add a custom base decorator, you must create a class that implements `BaseChunkGenerator` instead of `Decoration`.
 
