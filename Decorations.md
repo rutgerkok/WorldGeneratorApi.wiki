@@ -66,9 +66,10 @@ public class MyOreGenerator implements Decoration {
     public void decorate(DecorationArea area, Random random) {
         int oreCount = random.nextInt(5) + 1;
         for (int i = 0; i < oreCount; i++) {
-            int x = area.getCenterX() - 8 + random.nextInt(16);
+            int x = area.getCenterX() - DECORATION_RADIUS + random.nextInt(16);
+            // DECORATION_RADIUS is a constant provided by the Decoration interface - it is equal to 8
             int y = 20 + random.nextInt(20);
-            int z = area.getCenterZ() - 8 + random.nextInt(16);
+            int z = area.getCenterZ() - DECORATION_RADIUS + random.nextInt(16);
             area.setBlock(x, y, z, Material.EMERALD_ORE);
         }
     }
