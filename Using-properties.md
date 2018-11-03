@@ -135,7 +135,7 @@ height: 150
 
 (If the name in the `plugin.yml` is not `Pancake` but something else, then the `config.yml` should of course not be placed in the `Pancake` folder, but somewhere else.) Then, restart the server and notice how new terrain now has more layers of terrain.
 
-# Actually writing the configuration file
+# Making the server write a configuration file for you
 This approach is not very user-friendly: it is better to pre-create the configuration file, so that the server admin knows that something can be edited.
 
 Let's add the following method to the `PancakeConfig` class:
