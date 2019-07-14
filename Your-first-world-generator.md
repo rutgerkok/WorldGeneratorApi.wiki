@@ -46,7 +46,12 @@ import org.bukkit.Material;
 
 import nl.rutgerkok.worldgeneratorapi.BaseChunkGenerator;
 
-public class PancakeGenerator implements BaseChunkGenerator {
+public class PancakeGenerator implements BaseTerrainGenerator {
+
+    @Override
+    public int getHeight(int x, int z, HeightType type) {
+        return 63;
+    }
 
     @Override
     public void setBlocksInChunk(GeneratingChunk chunk) {
@@ -56,7 +61,7 @@ public class PancakeGenerator implements BaseChunkGenerator {
 }
 ```
 
-You'll probably see an error about the interface `BaseChunkGenerator` missing. This is because you need to reference the `WorldGeneratorApi.jar` file. If you're using Maven or Gradle, see this page: [[Dependency and repository information]]. Otherwise, just download the JAR file [from the releases page](https://github.com/rutgerkok/WorldGeneratorApi/releases) and add it like you did for the Bukkit API.
+You'll probably see an error about the interface `BaseTerrainGenerator` missing. This is because you need to reference the `WorldGeneratorApi.jar` file. If you're using Maven or Gradle, see this page: [[Dependency and repository information]]. Otherwise, just download the JAR file [from the releases page](https://github.com/rutgerkok/WorldGeneratorApi/releases) and add it like you did for the Bukkit API.
 
 The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill a number of layers (`y = 0` to `63`) of the chunk with stone. This results in a flat terrain, which is our base terrain. WorldGeneratorApi will then automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled, but that is beyond the scope of this tutorial.
 
