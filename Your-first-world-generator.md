@@ -87,7 +87,7 @@ public class PancakeMain extends JavaPlugin {
                 .getInstance(this, 0, 4) // (2)
                 .createCustomGenerator(WorldRef.ofName(worldName), generator -> { // (3)
 
-                    generator.setBaseChunkGenerator(new PancakeGenerator()); // (5)
+                    generator.setBaseTerrainGenerator(new PancakeGenerator()); // (5)
                     this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\""); // (6)
 
                 });
