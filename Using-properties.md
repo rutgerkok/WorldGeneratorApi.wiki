@@ -13,16 +13,21 @@ For this tutorial, we won't start from scratch. Instead, we use a simple plugin 
 > ## Continuing from the previous tutorial
 > We're going to make one change. Open up the `PancakeGenerator` class and replace the class with the following:
 > ```java
-> public class PancakeGenerator implements BaseChunkGenerator {
->
->    private static final int CHUNK_SIZE = 16;
->
->    @Override
->    public void setBlocksInChunk(GeneratingChunk chunk) {
->        chunk.getBlocksForChunk().setRegion(0, 0, 0, CHUNK_SIZE, 63, CHUNK_SIZE, Material.STONE);
->    }
->
->}
+> public class PancakeGenerator implements BaseTerrainGenerator {
+> 
+>     private static final int CHUNK_SIZE = 16;
+> 
+>     @Override
+>     public int getHeight(int x, int z, HeightType type) {
+>         return 63;
+>     }
+> 
+>     @Override
+>     public void setBlocksInChunk(GeneratingChunk chunk) {
+>         chunk.getBlocksForChunk().setRegion(0, 0, 0, CHUNK_SIZE, 63, CHUNK_SIZE, Material.STONE);
+>     }
+> 
+> }
 > ```
 
 If you start a world with Pancake set as the terrain generator, then you'll end up with a flat world. Still, caves, trees, ores, villages, strongholds, etc. should generate normally.
@@ -46,8 +51,13 @@ public class PancakeGenerator implements BaseChunkGenerator {
     }
 
     @Override
+    public int getHeight(int x, int z, HeightType type) {
+        return (int) config.height.get(world); // (1);
+    }
+
+    @Override
     public void setBlocksInChunk(GeneratingChunk chunk) {
-        int height = (int) config.height.get(world); // (1)
+        int height = (int) config.height.get(world); // (2)
 
         chunk.getBlocksForChunk().setRegion(0, 0, 0, CHUNK_SIZE, height, CHUNK_SIZE, Material.STONE);
     }
@@ -55,7 +65,7 @@ public class PancakeGenerator implements BaseChunkGenerator {
 }
 ```
 
-The main change is on the line marked with `// (1)`. Here the value of the terrain height is read from a configuration object (we still need to create this object, so currently the code won't compile). We ask the configuration system for the current value of the dirt height for our world.
+There are two changes, marked with `// (1)` and `// (2)`. In both cases, the value of the terrain height is read from a configuration object (we still need to create this object, so currently the code won't compile). We ask the configuration system for the current value of the dirt height for our world.
 
 Note how we store the value as a `float` instead of a more appropriate type. Currently, WorldGeneratorApi supports two types of properties: floats and objects. Floats seem to be the most appropriate of the two. However, this means that a conversion to an `int` is necessary.
 
@@ -116,7 +126,7 @@ public class PancakeMain extends JavaPlugin {
     @Override
     public void onEnable() {
 
-        api = WorldGeneratorApi.getInstance(this, 0, 2);
+        api = WorldGeneratorApi.getInstance(this, 0, 4);
         pancakeConfig = new PancakeConfig(this, api.getPropertyRegistry());
 
     }
@@ -158,7 +168,7 @@ Now, we only need to actually call this method and save the configuration file. 
         return api.createCustomGenerator(world, generator -> {
 
             pancakeConfig.readConfig(world, getConfig());
-            generator.setBaseChunkGenerator(new PancakeGenerator(world, pancakeConfig));
+            generator.setBaseTerrainGenerator(new PancakeGenerator(world, pancakeConfig));
 
             // The following two lines are new
             pancakeConfig.writeConfig(world, getConfig());
