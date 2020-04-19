@@ -14,7 +14,7 @@ name: Pancake
 version: 1.0
 main: your.package.here.PancakeMain
 load: startup
-api-version: 1.13
+api-version: 1.15
 depend: [WorldGeneratorApi]
 ```
 
@@ -84,7 +84,7 @@ public class PancakeMain extends JavaPlugin {
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         return WorldGeneratorApi // (1)
-                .getInstance(this, 0, 1) // (2)
+                .getInstance(this, 0, 4) // (2)
                 .createCustomGenerator(WorldRef.ofName(worldName), generator -> { // (3)
 
                     generator.setBaseChunkGenerator(new PancakeGenerator()); // (5)
@@ -99,7 +99,7 @@ public class PancakeMain extends JavaPlugin {
 
 We see a new method called `getDefaultWorldGenerator`. This method is part of the Bukkit API. It is very similar to `onEnable`, except it is called once for every world, instead of just once for the whole server. You can still add an `onEnable` method if your plugin needs to do other things besides terrain generation (like listening for events), but for now we won't need an `onEnable` method.
 
-At the line marked with `(1)`, we access the `WorldGeneratorApi` class. At `(2)`, we ask for API version 0.1 or newer. If WorldGeneratorApi ever becomes incompatible with this version, it will print a warning. At `(3)`, we build our own terrain generator. We do that by providing a little block of code, starting after the `{` character, and ending a few lines down at the `}` character.
+At the line marked with `(1)`, we access the `WorldGeneratorApi` class. At `(2)`, we ask for API version 0.4 or newer. If WorldGeneratorApi ever becomes incompatible with this version, it will print a warning. At `(3)`, we build our own terrain generator. We do that by providing a little block of code, starting after the `{` character, and ending a few lines down at the `}` character.
 
 In that code block, two statements are placed, marked with `(5)` and `(6)`. Statement `(5)` registers our base chunk generator, so that it will be used. Statement `(6)` simply logs a message using the Bukkit API, so that the server admin knows that Pancake is in use.
 
