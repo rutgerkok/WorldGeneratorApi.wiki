@@ -1,8 +1,12 @@
 The Bukkit API has some limited support for generating custom worlds. However, you quickly run into problems if you try to build a more advanced world generator. Say you want to add villages to your world. You either need to code villages from scratch, or access internal Minecraft code. You also cannot mix multiple world generators. Say you just want to change the positions of biomes, but nothing else: it's practically impossible using the Bukkit API.
 
-## Tutorials
+## Tutorials for plugin developers
 
 * [[Your first world generator]] - start here if you're new
 * [[Using properties]] - how to make your world generator configurable
 * [[Decorations]] - see how to add or remove trees/caves/ores/villages/grass/sand/flowers/etc.
+* [[Biome generators]] - see how to code your own biome generator, which controls where each biome is.
+
+## For server admins
+* [[Commands and permissions]]
 
