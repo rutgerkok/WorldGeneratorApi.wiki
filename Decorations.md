@@ -17,7 +17,7 @@ public class PancakeMain extends JavaPlugin {
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         return WorldGeneratorApi
-                .getInstance(this, 0, 3)
+                .getInstance(this, 0, 5)
                 .createCustomGenerator(WorldRef.ofName(worldName), generator -> {
                     // Code changing the world generator goes here
                     generator.setBaseChunkGenerator(new PancakeGenerator());
