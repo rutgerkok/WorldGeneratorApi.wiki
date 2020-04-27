@@ -1,6 +1,4 @@
-# *under construction*
-
-In the previous tutorials, we have shown how to create a flat world, and how to write a configuration file for that world. Here, we are going to improve the terrain generation by creating hilly terrain. In this tutorial, we won't write code line by line; instead we will give you code samples and some background information. This should hopefully get you started to writing your own terrain generator.
+In the previous tutorials, we have shown [[how to create a flat world|Your first world generator]], and [[how to write a configuration file|Using properties]] for that world. Here, we are going to improve the terrain generation by creating hilly terrain. In this tutorial, we won't write code line by line; instead we will give you code samples and some background information. This should hopefully get you started to writing your own terrain generator.
 
 First, let's start by reading something Notch wrote in a blog post on terrain generation in Minecraft:
 
