@@ -138,3 +138,8 @@ public class YourMainPluginClass extends JavaPlugin {
 }
 ```
 
+If you combine this with a `plugin.yml` file and activate your world generator for a world (see [[Your first world generator]] if you forgot how to do this), then you will end up with terrain like this:
+
+![Screenshot of terrain](images/Terrain-with-small-hills.jpg)
+
+Clearly, the scale of the noise is wrong.
