@@ -160,7 +160,7 @@ public class YourConfig {
     public YourConfig(Plugin plugin, PropertyRegistry registry) {
         // The constructor initializes the default settings
         seed = registry.getProperty(PropertyRegistry.WORLD_SEED, 0L);
-        noiseScaleHorizontal = registry.getFloat(new NamespacedKey(plugin, NOISE_SCALE_HORIZONTAL), 1);
+        noiseScaleHorizontal = registry.getFloat(new NamespacedKey(plugin, NOISE_SCALE_HORIZONTAL), 10);
     }
 
     public void readConfig(WorldRef world, FileConfiguration fileConfiguration) {
