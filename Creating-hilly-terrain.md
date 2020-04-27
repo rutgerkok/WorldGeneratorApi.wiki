@@ -142,4 +142,70 @@ If you combine this with a `plugin.yml` file and activate your world generator f
 
 ![Screenshot of terrain](images/Terrain-with-small-hills.jpg)
 
-Clearly, the scale of the noise is wrong.
+Clearly, the scale of the noise is wrong. By dividing the noise scale in the `YourNoiseGenerator` class by 10 on the x and z axis, we can make an improvement:
+
+```java
+            double noise = this.mainNoiseGenerator.noise(scaledX / 10, scaledY, scaledZ / 10);
+```
+
+![Screenshot of terrain](images/Terrain-with-scaled-noise.jpg)
+
+It's a good practise to make "magic numbers" like 10 configurable. We will expand the configuration class for this:
+
+```java
+public class YourConfig {
+    private static final String NOISE_SCALE_HORIZONTAL = "noise_scale_horizontal";
+
+    public final Property<Long> seed;
+    public final FloatProperty noiseScaleHorizontal;
+
+    public YourConfig(Plugin plugin, PropertyRegistry registry) {
+        // The constructor initializes the default settings
+        seed = registry.getProperty(PropertyRegistry.WORLD_SEED, 0L);
+        noiseScaleHorizontal = registry.getFloat(new NamespacedKey(plugin, NOISE_SCALE_HORIZONTAL), 1);
+    }
+
+    public void readConfig(WorldRef world, FileConfiguration fileConfiguration) {
+        // This method reads all the settings for a world
+        noiseScaleHorizontal.setWorldDefault(world,
+                (float) fileConfiguration.getDouble(NOISE_SCALE_HORIZONTAL, noiseScaleHorizontal.get(world)));
+    }
+
+    public void writeConfig(WorldRef world, FileConfiguration fileConfiguration) {
+        // This method writes all the settings for a world
+        fileConfiguration.set(NOISE_SCALE_HORIZONTAL, noiseScaleHorizontal.get(world));
+    }
+}
+```
+
+And use that setting in our terrain noise generator:
+
+```java
+public class YourNoiseGenerator implements BaseNoiseGenerator {
+
+    private final SimplexNoiseGenerator mainNoiseGenerator;
+    private final WorldRef world;
+    private final YourConfig config;
+
+    public YourNoiseGenerator(YourConfig config, WorldRef world) {
+        this.config = Objects.requireNonNull(config, "config");
+        this.world = Objects.requireNonNull(world, "world");
+        this.mainNoiseGenerator = new SimplexNoiseGenerator(config.seed.get(world));
+    }
+
+    @Override
+    public void getNoise(BiomeGenerator biomeGenerator, double[] buffer, int scaledX, int scaledZ) {
+        float noiseScaleHorizontal = config.noiseScaleHorizontal.get(world);
+        for (int y = 0; y < buffer.length; y++) {
+            double noise = this.mainNoiseGenerator.noise(scaledX / noiseScaleHorizontal, y, scaledZ / noiseScaleHorizontal);
+            int heightOffset = -y + 8;
+            buffer[y] = noise + heightOffset;
+        }
+    }
+
+}
+```
+
+By making the noise scale configurable, you can update the configuration file while the server is running and then use `/worldgeneratorapi reload` to immediately see the effect in new chunks. You can also use `/worldgeneratorapi set world your_plugin_name:noise_scale_horizontal 20` to temporarily change the value for the world named `world`.
+
+To further improve the terrain, it is recommended to use multiple Simplex noise generators. See the blog post of Notch above for an example. This allows you to have smoother areas, but also rougher, more hilly areas.
