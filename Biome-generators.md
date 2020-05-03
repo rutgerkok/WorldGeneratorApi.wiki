@@ -325,6 +325,6 @@ Pfew, that should be everything! Note that the biome generator is only injected 
 
 ![Image showing a biome transition from snow to jungle](images/Biome-transition.jpg)
 
-The transition shown in this image is a bit quick, so you might want to increase the `temperature_noise_scale` setting (in the file `plugins/YourPluginName/your_world_name.yml`)...
+The transition shown in this image is a bit sudden, so you might want to increase the `temperature_noise_scale` setting (in the file `plugins/YourPluginName/your_world_name.yml`)...
 
 To improve this biome generator, you could add more biomes (swamp, mesa, etc.), change the thresholds of existing biomes, or even try to come up with a completely new biome placement method.
