@@ -49,7 +49,7 @@ Method 2 is to register your biome generator as a custom world generator. In thi
 public class YourMainClass extends JavaPlugin {
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
-        return WorldGeneratorApi.getInstance(this, 0, 5).createCustomGenerator(world, generator -> {
+        return WorldGeneratorApi.getInstance(this, 0, 6).createCustomGenerator(world, generator -> {
             // Do other modifications to the world generator here...
 
             // The following line injects the biome generator to the world
@@ -68,8 +68,259 @@ To ensure terrain generation is deterministic, the function must always, given t
 
 Minecraft generates biomes using fractals. It starts at a very large scale and defines the continents. Then it starts zooming in, and divines the climate zones. After more zooming in, individual biomes are defined. Rivers are placed at the border of the biomes. An example fractal biome generator can be found [over here](https://github.com/valoeghese/FractalBiomeGeneration); you could try to adapt this and make it work with WorldGeneratorApi.
 
-A simpler approach is to use two 2D noise generators: one for wetness and one for temperature. You can then decide on the biome based on the outcome of this noise generator. This is how [Minecraft Beta worked](https://minecraft.gamepedia.com/File:BiomesGraph.png).
+A simpler approach is to use three 2D noise generators: one for humidity, one height and one for temperature. You can then decide on the biome based on the outcome of this noise generator. For example, low height and low temperature results in a frozen ocean, but high temperature and high height in desert hills. This is roughly how [Minecraft Beta worked](https://minecraft.gamepedia.com/File:BiomesGraph.png).
 
+Here's some example code:
 
+```java
+import org.bukkit.block.Biome;
+import org.bukkit.util.noise.SimplexNoiseGenerator;
+
+import nl.rutgerkok.worldgeneratorapi.BiomeGenerator;
+import nl.rutgerkok.worldgeneratorapi.WorldRef;
+
+public class YourBiomeGenerator implements BiomeGenerator {
+
+    private final YourConfig config;
+    private final WorldRef world;
+    private final SimplexNoiseGenerator temperatureNoise;
+    private final SimplexNoiseGenerator humidityNoise;
+    private final SimplexNoiseGenerator heightNoise;
+
+    public YourBiomeGenerator(WorldRef world, YourConfig config) {
+        // Initialize biome generator - store the world and config object
+        this.world = world;
+        this.config = config;
+
+        // Build noise generators based on various config settings
+        this.temperatureNoise = new SimplexNoiseGenerator(config.seed.get(world));
+        this.humidityNoise = new SimplexNoiseGenerator(config.seed.get(world) + 1);
+        this.heightNoise = new SimplexNoiseGenerator(config.seed.get(world) + 2);
+    }
+
+    @Override
+    public Biome getZoomedOutBiome(int x, int y, int z) {
+        // Read out current config values (note that you can temporarily update them using /worldgeneratorapi set <worldname> <propertyname> <value>)
+        float temperatureNoiseScale = config.temperatureNoiseScale.get(world);
+        float humidityNoiseScale = config.humidityNoiseScale.get(world);
+        float heightNoiseScale = config.heightNoiseScale.get(world);
+
+        // Determine the temperature, humidity and height based on these settings and the noise generators
+        double temperature = this.temperatureNoise.noise(x / temperatureNoiseScale, z / temperatureNoiseScale);
+        double humidity = this.humidityNoise.noise(x / humidityNoiseScale, z / humidityNoiseScale);
+        double height = this.heightNoise.noise(x / heightNoiseScale, z / heightNoiseScale);
+
+        // Determine the biome based on the temperature, humidity and height
+        return getBiome(temperature, humidity, height);
+    }
+
+    private Biome getBiome(double temperature, double humidity, double height) {
+        // WARNING - giant function to determine the biome based on temperature, humidity and height
+
+        if (temperature < -0.5) {
+            // Frozen
+            if (humidity < 0) {
+                // Frozen and dry
+                if (height < -0.5) {
+                    return Biome.FROZEN_OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.SNOWY_TUNDRA;
+                } else {
+                    return Biome.SNOWY_MOUNTAINS;
+                }
+            } else {
+                // Frozen and wet
+                if (height < -0.5) {
+                    return Biome.FROZEN_OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.SNOWY_TAIGA;
+                } else {
+                    return Biome.SNOWY_TAIGA_MOUNTAINS;
+                }
+            }
+        } else if (temperature < 0) {
+            // Cold
+            if (humidity < 0) {
+                // Cold and dry
+                if (height < -0.5) {
+                    return Biome.COLD_OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.MOUNTAIN_EDGE;
+                } else {
+                    return Biome.MOUNTAINS;
+                }
+            } else {
+                // Cold and wet
+                if (height < -0.5) {
+                    return Biome.COLD_OCEAN;
+                } else if (height < 0.8) {
+                    return Biome.TAIGA;
+                } else {
+                    return Biome.TAIGA_MOUNTAINS;
+                }
+            }
+        } else if (temperature < 0.5) {
+            // Normal
+            if (humidity < 0) {
+                // Normal and dry
+                if (height < -0.5) {
+                    return Biome.OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.PLAINS;
+                } else {
+                    return Biome.WOODED_HILLS;
+                }
+            } else {
+                // Normal and wet
+                if (height < -0.5) {
+                    return Biome.OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.BIRCH_FOREST;
+                } else {
+                    return Biome.TALL_BIRCH_HILLS;
+                }
+            }
+        } else {
+            // Hot
+            if (humidity < 0) {
+                // Hot and dry
+                if (height < -0.5) {
+                    return Biome.DESERT_LAKES;
+                } else if (height < 0.3) {
+                    return Biome.DESERT;
+                } else {
+                    return Biome.DESERT_HILLS;
+                }
+            } else {
+                // Hot and wet
+                if (height < -0.5) {
+                    return Biome.OCEAN;
+                } else if (height < 0.3) {
+                    return Biome.JUNGLE;
+                } else {
+                    return Biome.JUNGLE_HILLS;
+                }
+            }
+        }
+
+    }
+
+}
+```
+
+The configuration class `YourConfig` would look like this:
+
+```java
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.plugin.Plugin;
+
+import nl.rutgerkok.worldgeneratorapi.WorldRef;
+import nl.rutgerkok.worldgeneratorapi.property.FloatProperty;
+import nl.rutgerkok.worldgeneratorapi.property.Property;
+import nl.rutgerkok.worldgeneratorapi.property.PropertyRegistry;
+
+public class YourConfig {
+    // Constants for the names of the settings
+    private static final String ENABLED = "enabled";
+    private static final String TEMPERATURE_NOISE_SCALE = "temperature_noise_scale";
+    private static final String HUMIDITY_NOISE_SCALE = "humidity_noise_scale";
+    private static final String HEIGHT_NOISE_SCALE = "height_noise_scale";
+
+    // The actual settings
+    public final Property<Boolean> isEnabled;
+    public final Property<Long> seed;
+    public final FloatProperty temperatureNoiseScale;
+    public final FloatProperty humidityNoiseScale;
+    public final FloatProperty heightNoiseScale;
+
+    public YourConfig(Plugin plugin, PropertyRegistry registry) {
+        // The constructor initializes the default settings
+        seed = registry.getProperty(PropertyRegistry.WORLD_SEED, 0L);
+        isEnabled = registry.getProperty(new NamespacedKey(plugin, ENABLED), true);
+        temperatureNoiseScale = registry.getFloat(new NamespacedKey(plugin, TEMPERATURE_NOISE_SCALE), 100);
+        humidityNoiseScale = registry.getFloat(new NamespacedKey(plugin, HUMIDITY_NOISE_SCALE), 100);
+        heightNoiseScale = registry.getFloat(new NamespacedKey(plugin, HEIGHT_NOISE_SCALE), 60);
+    }
+
+        public void readConfig(WorldRef world, FileConfiguration fileConfiguration) {
+        // This method reads all the settings for a world
+        isEnabled.setWorldDefault(world, fileConfiguration.getBoolean(ENABLED, isEnabled.get(world)));
+        temperatureNoiseScale.setWorldDefault(world,
+                (float) fileConfiguration.getDouble(TEMPERATURE_NOISE_SCALE, temperatureNoiseScale.get(world)));
+        humidityNoiseScale.setWorldDefault(world,
+                (float) fileConfiguration.getDouble(HUMIDITY_NOISE_SCALE, humidityNoiseScale.get(world)));
+        heightNoiseScale.setWorldDefault(world,
+                (float) fileConfiguration.getDouble(HEIGHT_NOISE_SCALE, heightNoiseScale.get(world)));
+    }
+
+    public void writeConfig(WorldRef world, FileConfiguration fileConfiguration) {
+        // This method writes all the settings for a world
+        fileConfiguration.set(ENABLED, isEnabled.get(world));
+        fileConfiguration.set(TEMPERATURE_NOISE_SCALE, temperatureNoiseScale.get(world));
+        fileConfiguration.set(HUMIDITY_NOISE_SCALE, humidityNoiseScale.get(world));
+        fileConfiguration.set(HEIGHT_NOISE_SCALE, heightNoiseScale.get(world));
+    }
+}
+```
+
+Next, we create a main plugin class that puts these two classes into action:
+
+```
+import java.io.File;
+import java.io.IOException;
+import java.util.logging.Level;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import nl.rutgerkok.worldgeneratorapi.WorldGenerator;
+import nl.rutgerkok.worldgeneratorapi.WorldGeneratorApi;
+import nl.rutgerkok.worldgeneratorapi.WorldRef;
+import nl.rutgerkok.worldgeneratorapi.event.WorldGeneratorInitEvent;
+
+public class YourMainClass extends JavaPlugin implements Listener {
+
+    private YourConfig yourConfig;
+
+    @Override
+    public void onEnable() {
+        yourConfig = new YourConfig(this, WorldGeneratorApi.getInstance(this, 0, 6).getPropertyRegistry());
+
+        // Listen to events - don't forget this :)
+        getServer().getPluginManager().registerEvents(this, this);
+    }
+
+    @EventHandler
+    public void onWorldGeneratorInit(WorldGeneratorInitEvent event) {
+        WorldRef world = WorldRef.of(event.getWorld());
+
+        // Read the config file for this world
+        File configFile = new File(getDataFolder(), world.getName() + ".yml");
+        YamlConfiguration configYaml = YamlConfiguration.loadConfiguration(configFile);
+        yourConfig.readConfig(world, getConfig());
+
+        // Modify the world generator
+        if (yourConfig.isEnabled.get(world)) {
+            WorldGenerator generator = event.getWorldGenerator();
+            generator.setBiomeGenerator(new YourBiomeGenerator(world, yourConfig));
+            getLogger().info("Replaced the biome generator for world \"" + world.getName() + "\"");
+        }
+
+        // Save the configuration file
+        yourConfig.writeConfig(world, getConfig());
+        try {
+            configYaml.save(configFile);
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Failed to save configuration file for world \"" + world.getName() + "\"", e);
+        }
+    }
+
+}
+```
+
+Pfew, that should be everything! You now have a biome generator that generates quite a few biomes.
 
 
