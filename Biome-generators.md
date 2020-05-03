@@ -1,5 +1,3 @@
-# *under construction*
-
 Currently, you cannot add new biomes using WorldGeneratorApi. However, it is possible to change he location where biomes appear in the world. This is done by writing a `BiomeGenerator`, and this will be covered in this tutorial. The actual look of the biomes depends on its colors, the shape of the terrain and the type of the decorations (trees, grass, structures, etc.) The code responsible for those features should check what biome it is in, and act accordingly.
 
 * [[Creating hilly terrain]] - see how to change the shape of the terrain.
@@ -70,7 +68,9 @@ Minecraft generates biomes using fractals. It starts at a very large scale and d
 
 A simpler approach is to use three 2D noise generators: one for humidity, one height and one for temperature. You can then decide on the biome based on the outcome of this noise generator. For example, low height and low temperature results in a frozen ocean, but high temperature and high height in desert hills. This is roughly how [Minecraft Beta worked](https://minecraft.gamepedia.com/File:BiomesGraph.png).
 
-Here's some example code:
+This is the approach we're going to use.  If you're not familiar with noise generators, you should have a quick look at the [[Creating hilly terrain]]-tutorial: it covers how to use them and how to scale them on the x, y and z axis.
+
+Since we also want to make it configurable, we have to write quite a lot of code. We will need a class for the biome generator, one for the configuration and one main class. Let's start with the biome generator class:
 
 ```java
 import org.bukkit.block.Biome;
@@ -321,6 +321,10 @@ public class YourMainClass extends JavaPlugin implements Listener {
 }
 ```
 
-Pfew, that should be everything! You now have a biome generator that generates quite a few biomes.
+Pfew, that should be everything! Note that the biome generator is only injected if the world has been enabled in the settings. You now have a biome generator that generates quite a few biomes:
 
+![Image showing a biome transition from snow to jungle](images/Biome-transition.jpg)
 
+The transition shown in this image is a bit quick, so you might want to increase the `temperature_noise_scale` setting (in the file `plugins/YourPluginName/your_world_name.yml`)...
+
+To improve this biome generator, you could add more biomes (swamp, mesa, etc.), change the thresholds of existing biomes, or even try to come up with a completely new biome placement method.
