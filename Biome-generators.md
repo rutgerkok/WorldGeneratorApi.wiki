@@ -61,7 +61,7 @@ public class YourMainClass extends JavaPlugin {
 }
 ```
 
-## Improving your biome generator
+## Bulding a "real" biome generator
 This biome generator is of course a bit boring, so we would like to return different results depending on the coordinate. One caveat here is that the given x, y and z coordinates are **scaled down by a factor of 4**. So when Minecraft wants to know the biome at x=112, it will ask the biome generator for a biome at x=112/4=28.
 
 To ensure terrain generation is deterministic, the function must always, given the same coordinates, return the same biome. So if the biome at (x, y, z) = (145, 18, 245) was once `Biome.DESERT`, it must always remain `Biome.DESERT`.
@@ -300,7 +300,7 @@ public class YourMainClass extends JavaPlugin implements Listener {
         // Read the config file for this world
         File configFile = new File(getDataFolder(), world.getName() + ".yml");
         YamlConfiguration configYaml = YamlConfiguration.loadConfiguration(configFile);
-        yourConfig.readConfig(world, getConfig());
+        yourConfig.readConfig(world, configYaml);
 
         // Modify the world generator
         if (yourConfig.isEnabled.get(world)) {
@@ -310,7 +310,7 @@ public class YourMainClass extends JavaPlugin implements Listener {
         }
 
         // Save the configuration file
-        yourConfig.writeConfig(world, getConfig());
+        yourConfig.writeConfig(world, configYaml);
         try {
             configYaml.save(configFile);
         } catch (IOException e) {
