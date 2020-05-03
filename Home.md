@@ -5,8 +5,8 @@ The Bukkit API has some limited support for generating custom worlds. However, y
 * [[Your first world generator]] - start here if you're new.
 * [[Using properties]] - how to make your world generator configurable.
 * [[Decorations]] - see how to add or remove trees/caves/ores/villages/grass/sand/flowers/etc.
-* [[Biome generators]] - see how to code your own biome generator, which controls where each biome is.
 * [[Creating hilly terrain]] - see how to use noise generators to create terrain with mountains and hills.
+* [[Biome generators]] - see how to code your own biome generator, which controls where each biome is.
 
 ## For server admins
 * [[Commands and permissions]]
