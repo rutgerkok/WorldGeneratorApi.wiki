@@ -5,3 +5,5 @@
 [[Your first world generator]]  
 [[Using properties]]  
 [[Decorations]]  
+[[Creating hilly terrain]]  
+[[Biome generators]]  
