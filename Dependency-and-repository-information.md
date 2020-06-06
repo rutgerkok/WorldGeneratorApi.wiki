@@ -10,8 +10,8 @@ Add the following to the `<repositories>` section of your `pom.xml` file:
 
 ```xml
 <repository>
-    <id>rutger-repo</id>
-    <url>http://rutgerkok.nl/repo</url>
+    <id>codemc-repo</id>
+    <url>https://repo.codemc.io/repository/maven-public/</url>
 </repository>
 ```
 
@@ -35,7 +35,7 @@ Add the following to the repositories section:
 
 ```groovy
 maven {
-    url = "http://rutgerkok.nl/repo" 
+    url = "https://repo.codemc.io/repository/maven-public/" 
 }
 ```
 
