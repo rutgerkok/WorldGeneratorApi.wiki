@@ -2,7 +2,7 @@ The Bukkit API has some limited support for generating custom worlds. However, y
 
 ## For server admins
 * [Download at spigotmc.org 🡕](https://www.spigotmc.org/resources/worldgeneratorapi.77976/)
-* [Dev builds at codemc.io 🡕](https://ci.codemc.io/view/Author/job/rutgerkok/job/WorldGeneratorApi/)
+* [Dev builds at codemc.io 🡕](https://ci.codemc.io/job/rutgerkok/job/WorldGeneratorApi/)
 * [[Commands and permissions]]
 
 ## For plugin developers: working with WorldGeneratorApi
