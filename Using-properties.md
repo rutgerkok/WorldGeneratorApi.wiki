@@ -18,9 +18,7 @@ We want the server admin to be able to specify how high the terrain is. We could
 We first start by updating the `PancakeGenerator` class. Copy-paste following code, replacing the existing class:
 
 ```java
-public class PancakeGenerator implements BaseChunkGenerator {
-
-    private static final int CHUNK_SIZE = 16;
+public class PancakeGenerator implements BaseTerrainGenerator {
 
     private final WorldRef world;
     private final PancakeConfig config;
@@ -31,7 +29,7 @@ public class PancakeGenerator implements BaseChunkGenerator {
     }
 
     @Override
-    public int getHeight(int x, int z, HeightType type) {
+    public int getHeight(BiomeGenerator biomeGenerator, int x, int z, HeightType type) {
         return (int) config.height.get(world); // (1);
     }
 
@@ -106,7 +104,7 @@ public class PancakeMain extends JavaPlugin {
     @Override
     public void onEnable() {
 
-        api = WorldGeneratorApi.getInstance(this, 0, 5);
+        api = WorldGeneratorApi.getInstance(this, 1, 0);
         pancakeConfig = new PancakeConfig(this, api.getPropertyRegistry());
 
     }
