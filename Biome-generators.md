@@ -64,9 +64,35 @@ This biome generator is of course a bit boring, so we would like to return diffe
 
 To ensure terrain generation is deterministic, the function must always, given the same coordinates, return the same biome. So if the biome at (x, y, z) = (145, 18, 245) was once `Biome.DESERT`, it must always remain `Biome.DESERT`.
 
-Minecraft generates biomes using fractals. It starts at a very large scale and defines the continents. Then it starts zooming in, and divines the climate zones. After more zooming in, individual biomes are defined. Rivers are placed at the border of the biomes. An example fractal biome generator can be found [over here](https://github.com/valoeghese/FractalBiomeGeneration); you could try to adapt this and make it work with WorldGeneratorApi.
+Now there are two possible paths that you can continue. Either you create a biome generator from scratch, or you modify the existing vanilla biome generator. First, we will find out how to modify the vanilla biome generator and then we'll create our custom biome generator from scratch.
 
-A simpler approach is to use three 2D noise generators: one for humidity, one height and one for temperature. You can then decide on the biome based on the outcome of this noise generator. For example, low height and low temperature results in a frozen ocean, but high temperature and high height in desert hills. This is roughly how [Minecraft Beta worked](https://minecraft.gamepedia.com/File:BiomesGraph.png).
+## Modifying the vanilla biome generator
+Besides the `WorldGenerator.setBiomeGenerator` method, there's also a `WorldGenerator.getBiomeGenerator` method. Before any plugin called `setBiomeGenerator`, this returns the default vanilla biome generator for that world. We can use this to our advantage: we can store this biome generator and build on top of it. In this example, we replace the desert hills by forest hills, so that we end up with small forests in the deserts:
+
+```java
+        BiomeGenerator vanillaBiomeGenerator = worldGenerator.getBiomeGenerator();
+        worldGenerator.setBiomeGenerator(new BiomeGenerator() {
+
+            @Override
+            public Biome getZoomedOutBiome(int x, int y, int z) {
+                Biome biome = vanillaBiomeGenerator.getZoomedOutBiome(x, y, z);
+                if (biome == Biome.DESERT_HILLS) {
+                    return Biome.FOREST_HILLS;
+                }
+                return biome;
+            }
+        });
+```
+
+Smarter modifications are possible. To give some examples, you can replace all biomes with snowy variants near the `(x = 0, z = 0)` coordinates, or you can make wider rivers by returning `Biome.RIVER` if vanilla would generate a river at `x + 1`, `x - 1`, `z + 1` or `z - 1`.
+
+## Creating a biome generator from scratch
+
+If you want total freedom over the biome generator, then you'll need to write your own!
+
+Minecraft generates biomes using fractals. It starts at a very large scale and defines the continents. Then it starts zooming in, and defines the climate zones. After more zooming in, individual biomes are defined. Rivers are placed at the border of the biomes. An example fractal biome generator can be found [over here](https://github.com/valoeghese/FractalBiomeGeneration); you could try to adapt this and make it work with WorldGeneratorApi.
+
+A simpler approach is to use three 2D noise generators: one for humidity, one height and one for temperature. You can then decide on the biome based on the outcome of this noise generator. For example, low height and low temperature results in a frozen ocean, but high temperature and high height in desert hills. This is roughly how [Minecraft Beta worked](https://minecraft.gamepedia.com/File:BiomesGraph.png). Interestingly, in Minecraft 1.16 (the update where biomes were added to the Nether) Mojang decided to revive this biome generator for the Nether biomes.
 
 This is the approach we're going to use.  If you're not familiar with noise generators, you should have a quick look at the [[Creating hilly terrain]]-tutorial: it covers how to use them and how to scale them on the x, y and z axis.
 
@@ -243,7 +269,7 @@ public class YourConfig {
         heightNoiseScale = registry.getFloat(new NamespacedKey(plugin, HEIGHT_NOISE_SCALE), 60);
     }
 
-        public void readConfig(WorldRef world, FileConfiguration fileConfiguration) {
+    public void readConfig(WorldRef world, FileConfiguration fileConfiguration) {
         // This method reads all the settings for a world
         isEnabled.setWorldDefault(world, fileConfiguration.getBoolean(ENABLED, isEnabled.get(world)));
         temperatureNoiseScale.setWorldDefault(world,
