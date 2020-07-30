@@ -41,14 +41,16 @@ public class YourMainClass extends JavaPlugin implements Listener {
 
 This event works like any normal Bukkit event, so make sure to register your event handler using `PluginManager.registerEvents(...)`. Note that this event is called for every world on the server, so that means that your biome generator is now active for all worlds. It is good practise to add some configuration setting to enable/disable the biome generator for specific worlds.
 
-Method 2 is to register your biome generator as a custom world generator. In this way, server admins have to edit the `bukkit.yml` file to set your plugin as the world generator (or use a multiworld plugin). You can only have one such world generator activated per world. If your plugin also provides a custom shape for the terrain, then this is justified, but if you're just changing the locations of the biomes then it makes more sense to allow your biome generator to be combined with other terrain generators. To use method 2, use the following code:
+Method 2 is to register your biome generator as a custom world generator. In this way, server admins have to edit the `bukkit.yml` file to set your plugin as the world generator (or use a multiworld plugin). You can only have one such world generator activated per world. When using this method, you are required to supply a `BaseTerrainGenerator`, see [this tutorial|Your first world generator]. To use method 2, use the following code:
 
 ```java
 public class YourMainClass extends JavaPlugin {
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         return WorldGeneratorApi.getInstance(this, 0, 6).createCustomGenerator(world, generator -> {
-            // Do other modifications to the world generator here...
+            // Do other modifications to the world generator here
+            // If you don't want to change the terrain here, use method 1 (see previous code snippet)
+            generator.setBaseTerrainGenerator(...); // or setBaseNoiseGenerator
 
             // The following line injects the biome generator to the world
             generator.setBiomeGenerator(new YourBiomeGenerator())
