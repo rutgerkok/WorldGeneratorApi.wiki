@@ -18,8 +18,15 @@ public class YourBiomeGenerator implements BiomeGenerator {
         return Biome.DESERT;
     }
 
+    @Override
+    public ImmutableSet<Biome> getStructureBiomes() {
+        return ImmutableSet.of(Biome.DESERT);
+    }
+
 }
 ```
+
+The `getStructureBiomes` method defines in what biomes structures (like strongholds, villages and desert temples) can generate.
 
 There are two ways to activate this biome generator. Method 1 is using an event listener. This is useful if you want people to be able to combine your biome generator with another custom terrain generator, for example one that makes the terrain more hilly:
 
@@ -77,11 +84,18 @@ Besides the `WorldGenerator.setBiomeGenerator` method, there's also a `WorldGene
 
             @Override
             public Biome getZoomedOutBiome(int x, int y, int z) {
+                // The actual biome replacement method
                 Biome biome = vanillaBiomeGenerator.getZoomedOutBiome(x, y, z);
                 if (biome == Biome.DESERT_HILLS) {
                     return Biome.FOREST_HILLS;
                 }
                 return biome;
+            }
+
+            @Override
+            public ImmutableSet<Biome> getStructureBiomes() {
+                // Need to add this, otherwise structures will not be allowed anywhere
+                return vanillaBiomeGenerator.getStructureBiomes();
             }
         });
 ```
@@ -231,6 +245,11 @@ public class YourBiomeGenerator implements BiomeGenerator {
             }
         }
 
+       @Override
+        public ImmutableSet<Biome> getStructureBiomes() {
+            // Allows structures (villages, strongholds) in all vanilla overworld biomes
+            return ImmutableSet.copyOf(VANILLA_OVERWORLD_STRUCTURE_BIOMES);
+        }
     }
 
 }
