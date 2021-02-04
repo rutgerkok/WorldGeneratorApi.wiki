@@ -12,7 +12,7 @@ Read on.
 
 Minecraft world generation is a delicate process, with multiple steps allowing various levels of access to neighboring chunks. The Bukkit API stems from simpler times, so glueing it to the current world generator is challenging. Instead, WorldGeneratorApi is designed such that the Bukkit ChunkGenerator API is not used.
 
-To satisfy the Bukkit API, WorldGeneratorAPI provides you with a dummy ChunkGenerator. This ChunkGenerator isn't used by Minecraft as long as you set your own base terrain generator, either using `WorldGenerator.setBaseTerrainGenerator` ([[tutorial|Your first world generator]], or using a noise generator ([[tutorial|Creating hilly terrain]).
+To satisfy the Bukkit API, WorldGeneratorAPI provides you with a dummy ChunkGenerator. This ChunkGenerator isn't used by Minecraft as long as you set your own base terrain generator, either using `WorldGenerator.setBaseTerrainGenerator` ([[tutorial|Your first world generator]], or using a noise generator ([[tutorial|Creating hilly terrain]]).
 
 Other plugins can also directly call this method. Like for vanilla worlds (which use the same complex multi-step world generator), this will result in an error. To generate fresh terrain, a plugin will need to perform the following workaround:
 
