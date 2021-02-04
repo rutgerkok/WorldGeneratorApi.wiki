@@ -12,6 +12,7 @@ The Bukkit API has some limited support for generating custom worlds. However, y
 * [[Decorations]] - see how to add or remove trees/caves/ores/villages/grass/sand/flowers/etc.
 * [[Creating hilly terrain]] - see how to use noise generators to create terrain with mountains and hills.
 * [[Biome generators]] - see how to code your own biome generator, which controls where each biome is.
+* [[Dummy class error]] - how to fix this particular error if you run into it.
 
 ## Resources on the web on procedural terrain generation
 * [Terrain from noise 🡕](https://www.redblobgames.com/maps/terrain-from-noise/) - how to use 2D noise functions to generate natural terrain.
