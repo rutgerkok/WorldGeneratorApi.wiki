@@ -1,3 +1,9 @@
+| Software tools usage   |     |
+|------------------------|-----|
+| Uses Bukkit            | Yes |
+| Uses resource packs    | No  |
+| Uses WorldGeneratorApi | No  |
+
 This tutorial assumes you have some basic knowledge in creating a Bukkit plugin. You should be able to create a Bukkit plugin that adds a command named `/hi`, that simply prints "Hello!" when executed. If not, please head over to the [Plugin Tutorial](https://bukkit.gamepedia.com/Plugin_Tutorial) page at the Bukkit wiki.
 
 > * This tutorial can be edited by anyone, you just need a (free) GitHub account. So if you want to improve it, please do!
@@ -14,11 +20,10 @@ name: Pancake
 version: 1.0
 main: your.package.here.PancakeMain
 load: startup
-api-version: 1.15
-depend: [WorldGeneratorApi]
+api-version: 1.17
 ```
 
-This `plugin.yml` file creates a plugin named `Pancake`, with the main class `PancakeMain` placed in the package `your.package.here`. Feel free to change the names. The plugin is set to load at `startup`, so before the worlds are active. That is necessary: if your plugin would be loaded after the initial terrain had generated, it would be useless! The plugin is also set to depend on `WorldGeneratorApi`. This is also necessary, as otherwise you risk the chance that your plugin is loaded before `WorldGeneratorApi` is active (which would make your plugin crash). It also gives the server admin a nice error message if they forgot to install `WorldGeneratorApi`.
+This `plugin.yml` file creates a plugin named `Pancake`, with the main class `PancakeMain` placed in the package `your.package.here`. Feel free to change the names. The plugin is set to load at `startup`, so before the worlds are active. That is necessary: if your plugin would be loaded after the initial terrain had generated, it would be useless!
 
 Our main class starts out empty:
 
@@ -42,28 +47,76 @@ Ok, let's add some code. First, we create a new class called `PancakeGenerator`:
 // PancakeGenerator.java
 package your.package.here;
 
+import java.util.Random;
+
+import org.bukkit.HeightMap;
 import org.bukkit.Material;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.generator.WorldInfo;
 
-import nl.rutgerkok.worldgeneratorapi.BaseChunkGenerator;
 
-public class PancakeGenerator implements BaseTerrainGenerator {
+/**
+ * This the actual terrain generator.
+ *
+ */
+public class PancakeGenerator extends ChunkGenerator {
+
+    private static final int CHUNK_SIZE = 16;
+    private static final int TERRAIN_HEIGHT = 66;
 
     @Override
-    public int getHeight(int x, int z, HeightType type) {
-        return 63;
+    public void generateNoise(WorldInfo world, Random random, int x, int z, ChunkData chunk) {
+        chunk.setRegion(0, chunk.getMinHeight(), 0, CHUNK_SIZE, TERRAIN_HEIGHT, CHUNK_SIZE, Material.STONE);
     }
 
     @Override
-    public void setBlocksInChunk(GeneratingChunk chunk) {
-        chunk.getBlocksForChunk().setRegion(0, 0, 0, CHUNK_SIZE, 63, CHUNK_SIZE, Material.STONE);
+    public int getBaseHeight(WorldInfo world, Random random, int x, int z, HeightMap type) {
+        return TERRAIN_HEIGHT;
+    }
+
+    @Override
+    public boolean shouldGenerateBedrock() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldGenerateCaves() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldGenerateDecorations() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldGenerateMobs() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldGenerateNoise() {
+        return false; // We do this ourselves
+    }
+
+    @Override
+    public boolean shouldGenerateStructures() {
+        return true;
+    }
+
+    @Override
+    public boolean shouldGenerateSurface() {
+        return true;
     }
 
 }
 ```
 
-You'll probably see an error about the interface `BaseTerrainGenerator` missing. This is because you need to reference the `WorldGeneratorApi.jar` file. If you're using Maven or Gradle, see this page: [[Dependency and repository information]]. Otherwise, just download the JAR file [from the releases page](https://github.com/rutgerkok/WorldGeneratorApi/releases) and add it like you did for the Bukkit API.
+This is quite a lot of code, so let's go through it. The method `generateNoise` will be called once for every chunk that is being generated. It must decide the general shape of the terrain. To do this, it must place only stone and water, and leave all other blocks as air. (In the Nether and End, instead of stone you must place Netherrack and End Stone, respectively.) Usually, this is done by using the results of a so-called noise function. However, here we won't be generating noisy terrain, we'll just provide superflat terrain.
 
-The method `setBlocksInChunk` will be called once for every chunk that is generated. The chunk starts out completely empty. We fill a number of layers (`y = 0` to `63`) of the chunk with stone. This results in a flat terrain, which is our base terrain. WorldGeneratorApi will then automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled, but that is beyond the scope of this tutorial.
+The chunk starts out completely empty. This is because we have overridden the method `shouldGenerateNoise` to make it return `false`. In our `generateNoise` method, we fill a number of layers (`y = 0` to `TERRAIN_HEIGHT`) of the chunk with stone. Because this method is called for every newly generated chunk, the entire world will become superflat.
+
+We have also overridden a bunch of other methods: `shouldGenerateSurface`, `shouldGenerateStructures`, etc. They all return `true`. This makes Bukkit automatically add "decorations" like caves, ores, trees, villages and strongholds in exactly the same way as regular Minecraft would. This can be disabled by making the appropriate methods return `false`.
 
 We're not done yet. To actually use this flat terrain generator, we first need to tell the server it exists. That is done by updating the `PancakeMain` class. Update the file so that it now looks like this:
 
@@ -83,14 +136,8 @@ public class PancakeMain extends JavaPlugin {
     // It is like onEnable, but for world generators
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
-        return WorldGeneratorApi // (1)
-                .getInstance(this, 0, 5) // (2)
-                .createCustomGenerator(WorldRef.ofName(worldName), generator -> { // (3)
-
-                    generator.setBaseTerrainGenerator(new PancakeGenerator()); // (5)
-                    this.getLogger().info("Enabled the Pancake world generator for world \"" + worldName + "\""); // (6)
-
-                });
+        getLogger().info("Activated for world \"" + worldName + "\"");
+        return new PancakeGenerator();
     }
     // End of addition to class
 
@@ -99,12 +146,10 @@ public class PancakeMain extends JavaPlugin {
 
 We see a new method called `getDefaultWorldGenerator`. This method is part of the Bukkit API. It is very similar to `onEnable`, except it is called once for every world, instead of just once for the whole server. You can still add an `onEnable` method if your plugin needs to do other things besides terrain generation (like listening for events), but for now we won't need an `onEnable` method.
 
-At the line marked with `(1)`, we access the `WorldGeneratorApi` class. At `(2)`, we ask for API version 0.5 or newer. If WorldGeneratorApi ever becomes incompatible with this version, it will print a warning. At `(3)`, we build our own terrain generator. We do that by providing a little block of code, starting after the `{` character, and ending a few lines down at the `}` character.
-
-In that code block, two statements are placed, marked with `(5)` and `(6)`. Statement `(5)` registers our base chunk generator, so that it will be used. Statement `(6)` simply logs a message using the Bukkit API, so that the server admin knows that Pancake is in use.
+The method consists of just two lines. The first simply logs a message, so that the server admin knows that the Pancake plugin is in use for that world. The second actually returns an instance of our chunk generator class.
 
 ## Running the plugin
-You can now compile your plugin, and place both the JAR files of your plugin and WorldGeneratorApi in the `plugins` folder of your server. Once you start or restart the server (not reload!), your plugins will be active.
+You can now compile your plugin, and then place the JAR file of your plugin in the `plugins` folder of your server. Once you start or restart the server (not reload!), your plugins will be active.
 
 If you have installed Multiverse, you can type the following command to enter your world:
 
