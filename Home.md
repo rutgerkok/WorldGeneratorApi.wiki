@@ -12,6 +12,7 @@ This wiki is all about creating custom world generators that work on Bukkit serv
 ## The tutorials
 
 * [[Your first world generator]] - creates a superflat world, but with all standard Minecraft resources like grass and trees.
+* [[Biome generators using the Bukkit API]] - shows how to control the locations of biomes using only the Bukkit API.
 
 ## Resources on the web on procedural terrain generation
 * [Terrain from noise 🡕](https://www.redblobgames.com/maps/terrain-from-noise/) - how to use 2D noise functions to generate natural terrain.
