@@ -5,3 +5,4 @@
 ## Tutorials
 [[Your first world generator]]  
 [[Biome generators using the Bukkit API]]  
+[[Adjusting the vanilla biome generator]]  
